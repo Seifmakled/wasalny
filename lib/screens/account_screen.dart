@@ -21,7 +21,7 @@ class AccountScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Antoni Ashraf',
+                      'John Doe',
                       style: text.headlineMedium!.copyWith(fontSize: 24),
                     ),
                     const SizedBox(height: 6),
@@ -56,7 +56,7 @@ class AccountScreen extends StatelessWidget {
                 radius: 32,
                 backgroundColor: W.ink,
                 child: Text(
-                  'AA',
+                  'JD',
                   style: TextStyle(
                     color: W.white,
                     fontSize: 20,
