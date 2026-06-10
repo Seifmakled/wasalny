@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../theme.dart';
 import 'map.dart';
@@ -18,7 +19,9 @@ class DesktopShowcase extends StatelessWidget {
 
     final showHero = size.width >= 1280;
 
-    return ColoredBox(
+    // Material ancestor gives the hero text a real DefaultTextStyle
+    // (without it, Text falls back to the yellow-underline debug style).
+    return Material(
       color: const Color(0xFFF2EFE8),
       child: Stack(
         fit: StackFit.expand,
@@ -209,18 +212,22 @@ class _PhoneFrame extends StatelessWidget {
               const Positioned(left: -2.5, top: 338, child: _SideKey(62)),
               const Positioned(right: -2.5, top: 296, child: _SideKey(96)),
 
-              // Titanium shell → black bezel → screen.
+              // Cosmic-orange shell → black bezel → screen.
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(62),
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF9A9AA0), Color(0xFF5A5A60)],
+                    colors: [
+                      Color(0xFFF49D55),
+                      Color(0xFFD2752E),
+                      Color(0xFFB85E1E)
+                    ],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: const Color(0xFF7A3D0E).withValues(alpha: 0.38),
                       blurRadius: 70,
                       offset: const Offset(0, 34),
                     ),
@@ -318,7 +325,7 @@ class _SideKey extends StatelessWidget {
       width: 3,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xFF707075),
+        color: const Color(0xFFC4651F),
         borderRadius: BorderRadius.circular(2),
       ),
     );
@@ -330,27 +337,94 @@ class _StatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(42, 19, 36, 0),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(48, 21, 40, 0),
       child: Row(
         children: [
           Text(
             '9:41',
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               color: W.ink,
-              letterSpacing: -0.2,
+              letterSpacing: -0.4,
             ),
           ),
-          Spacer(),
-          Icon(Icons.signal_cellular_4_bar, size: 16, color: W.ink),
-          SizedBox(width: 6),
-          Icon(Icons.wifi, size: 17, color: W.ink),
-          SizedBox(width: 6),
-          Icon(Icons.battery_full, size: 18, color: W.ink),
+          const Spacer(),
+          const _SignalBars(),
+          const SizedBox(width: 7),
+          const Icon(Icons.wifi, size: 17, color: W.ink),
+          const SizedBox(width: 7),
+          const _Battery(),
         ],
       ),
+    );
+  }
+}
+
+/// Four ascending bars, the way phones draw cellular strength.
+class _SignalBars extends StatelessWidget {
+  const _SignalBars();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final h in const [4.5, 7.0, 9.5, 12.0])
+          Container(
+            margin: const EdgeInsets.only(left: 1.6),
+            width: 3.4,
+            height: h,
+            decoration: BoxDecoration(
+              color: W.ink,
+              borderRadius: BorderRadius.circular(1.2),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Horizontal battery pill with charge fill and terminal nub.
+class _Battery extends StatelessWidget {
+  const _Battery();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 26,
+          height: 13,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            border: Border.all(color: W.ink.withValues(alpha: 0.4)),
+            borderRadius: BorderRadius.circular(4.2),
+          ),
+          child: FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: 0.88,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: W.ink,
+                borderRadius: BorderRadius.circular(2.2),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 1),
+        Container(
+          width: 1.6,
+          height: 4.4,
+          decoration: BoxDecoration(
+            color: W.ink.withValues(alpha: 0.4),
+            borderRadius: const BorderRadius.horizontal(
+              right: Radius.circular(2),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
