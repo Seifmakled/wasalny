@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'screens/shell.dart';
 import 'theme.dart';
+import 'widgets/device_frame.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,7 @@ class WasalnyApp extends StatelessWidget {
       title: 'Wasalny',
       debugShowCheckedModeBanner: false,
       theme: buildWasalnyTheme(),
+      builder: (context, child) => DesktopShowcase(child: child!),
       home: const Shell(),
     );
   }

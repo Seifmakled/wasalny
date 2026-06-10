@@ -55,6 +55,7 @@ class StylizedMap extends StatefulWidget {
     this.route,
     this.tripProgress,
     this.ambientCars = true,
+    this.ambientCarCount = 6,
     this.pickupLabel,
     this.destinationLabel,
   });
@@ -65,6 +66,7 @@ class StylizedMap extends StatefulWidget {
   /// 0..1 position of the trip car along [route]; null hides the car.
   final double? tripProgress;
   final bool ambientCars;
+  final int ambientCarCount;
   final String? pickupLabel;
   final String? destinationLabel;
 
@@ -82,7 +84,7 @@ class _StylizedMapState extends State<StylizedMap>
     if (widget.ambientCars) {
       _drift = AnimationController(
         vsync: this,
-        duration: const Duration(seconds: 6),
+        duration: const Duration(seconds: 60),
       )..repeat();
     }
   }
@@ -115,6 +117,7 @@ class _StylizedMapState extends State<StylizedMap>
                     painter: _AmbientCarsPainter(
                       seed: widget.seed,
                       t: _drift!.value,
+                      count: widget.ambientCarCount,
                     ),
                   ),
                 ),
@@ -379,25 +382,33 @@ class _MapPainter extends CustomPainter {
 }
 
 class _AmbientCarsPainter extends CustomPainter {
-  _AmbientCarsPainter({required this.seed, required this.t});
+  _AmbientCarsPainter({required this.seed, required this.t, this.count = 6});
 
   final int seed;
   final double t;
+  final int count;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rnd = math.Random(seed + 99);
     final body = Paint()..color = W.gray900;
-    for (var i = 0; i < 6; i++) {
+    // The 0..1 controller value spans 60 seconds of travel time.
+    final secs = t * 60;
+    final wrapW = size.width + 60;
+    final wrapH = size.height + 60;
+    for (var i = 0; i < count; i++) {
       final base = Offset(
         rnd.nextDouble() * size.width,
         rnd.nextDouble() * size.height,
       );
       final angle = rnd.nextDouble() * math.pi * 2;
-      final phase = rnd.nextDouble() * math.pi * 2;
-      // Slow drift back and forth along the car's heading.
-      final drift = math.sin(t * 2 * math.pi + phase) * 10;
-      final pos = base + Offset(math.cos(angle), math.sin(angle)) * drift;
+      final speed = 14 + rnd.nextDouble() * 26; // px per second
+      final travel = secs * speed;
+      // Cruise along the heading and wrap around the edges.
+      final pos = Offset(
+        (base.dx + math.cos(angle) * travel) % wrapW - 30,
+        (base.dy + math.sin(angle) * travel) % wrapH - 30,
+      );
 
       canvas.save();
       canvas.translate(pos.dx, pos.dy);
@@ -414,5 +425,6 @@ class _AmbientCarsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AmbientCarsPainter old) => old.t != t || old.seed != seed;
+  bool shouldRepaint(_AmbientCarsPainter old) =>
+      old.t != t || old.seed != seed || old.count != count;
 }

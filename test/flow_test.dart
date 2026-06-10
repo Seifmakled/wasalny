@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasalny/main.dart';
 
@@ -67,6 +68,25 @@ void main() {
     expect(find.text('Where to?'), findsOneWidget);
   });
 
+  testWidgets('desktop showcase frames the app and stays interactive',
+      (tester) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const WasalnyApp());
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Hero panel renders next to the phone frame.
+    expect(find.text('Your city, one tap away.'), findsOneWidget);
+
+    // The app inside the frame still responds to taps.
+    await tester.tap(find.text('Where to?'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Pickup now'), findsOneWidget);
+  });
+
   testWidgets('bottom nav switches tabs', (tester) async {
     await tester.pumpWidget(const WasalnyApp());
     await tester.pump(const Duration(milliseconds: 300));
@@ -81,6 +101,6 @@ void main() {
 
     await tester.tap(find.text('Account'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Antoni Ashraf'), findsOneWidget);
+    expect(find.text('John Doe'), findsOneWidget);
   });
 }
