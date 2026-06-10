@@ -29,8 +29,24 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>wasalny</title>
+  <title>Wasalny — your city, one tap away</title>
   <link rel="manifest" href="manifest.json">
+
+  <script>
+    // Earlier deploys installed Flutter's caching service worker, which can
+    // pin visitors to a stale build. Unregister it and purge its caches so
+    // every visit pulls the latest deploy from the network.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister(); });
+      });
+      if (window.caches) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (key) { caches.delete(key); });
+        });
+      }
+    }
+  </script>
 </head>
 <body>
   <!--

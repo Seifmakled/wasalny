@@ -15,7 +15,9 @@ class DesktopShowcase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    if (size.width < 900 || size.height < 700) return child;
+    // Generous gate: laptops with 125-150% display scaling report small
+    // logical sizes, and they should still get the showcase.
+    if (size.width < 880 || size.height < 560) return child;
 
     final showHero = size.width >= 1280;
 
